@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IPCammer</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/go2rtc/video-stream.js"></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<aside id="side">
+  <div class="brand">
+    <img src="/icon.svg" alt="" width="28" height="28">
+    <span>IPCammer</span>
+  </div>
+  <ul id="camList" aria-label="Grabadores"></ul>
+  <div class="side-actions">
+    <button id="btnQR" class="primary"><i data-icon="qr"></i>Importar QR</button>
+    <button id="btnAdd" class="ghost" title="Añadir un grabador escribiendo su dirección"><i data-icon="plus"></i>Añadir</button>
+  </div>
+</aside>
+
+<main>
+  <div id="empty" class="empty">
+    <img src="/icon.svg" alt="" width="64" height="64">
+    <h2>Ningún grabador todavía</h2>
+    <p>Importa el QR que exporta Hik-Connect, iVMS o Safire, o añade un grabador con su dirección, usuario y contraseña.</p>
+    <div class="row center">
+      <button class="primary" data-action="qr"><i data-icon="qr"></i>Importar QR</button>
+      <button data-action="add"><i data-icon="plus"></i>Añadir a mano</button>
+    </div>
+  </div>
+
+  <section id="view" hidden>
+    <header class="head">
+      <div class="title">
+        <h1 id="camTitle"></h1>
+        <div id="camMeta" class="meta"></div>
+      </div>
+      <div class="tabs" id="modeSeg" role="tablist">
+        <button data-mode="live" role="tab"><i data-icon="live"></i>En vivo</button>
+        <button data-mode="rec" role="tab"><i data-icon="clock"></i>Grabaciones</button>
+      </div>
+      <div class="row">
+        <button id="btnProbe" class="icon-btn" title="Volver a comprobar el equipo"><i data-icon="refresh"></i></button>
+        <button id="btnEdit" class="icon-btn" title="Editar el equipo"><i data-icon="pencil"></i></button>
+      </div>
+    </header>
+    <div id="banner" class="banner" hidden>
+      <i data-icon="alert"></i><span id="bannerText"></span>
+    </div>
+
+    <!-- live -->
+    <div id="live" class="pane">
+      <div class="toolbar">
+        <div class="seg" id="layoutSeg" aria-label="Tamaño de la rejilla"></div>
+        <div class="row" id="pager">
+          <button id="prev" class="icon-btn" title="Canales anteriores"><i data-icon="chevL"></i></button>
+          <span id="pageInfo" class="muted num"></span>
+          <button id="next" class="icon-btn" title="Canales siguientes"><i data-icon="chevR"></i></button>
+        </div>
+        <div class="row" id="focusBar" hidden>
+          <button id="btnBack"><i data-icon="grid"></i>Rejilla</button>
+          <div class="seg" id="qualitySeg">
+            <button data-q="main" title="Stream principal: máxima resolución, más ancho de banda">Alta</button>
+            <button data-q="sub" title="Substream: baja resolución, poco ancho de banda">Baja</button>
+          </div>
+          <button id="btnFocusRec"><i data-icon="clock"></i>Grabaciones de este canal</button>
+        </div>
+        <span class="spacer"></span>
+        <span class="muted hint" id="liveHint">Doble clic en un canal para verlo en grande</span>
+        <button id="btnFull" class="icon-btn" title="Pantalla completa"><i data-icon="maximize"></i></button>
+      </div>
+      <div id="grid"></div>
+    </div>
+
+    <!-- recordings -->
+    <div id="rec" class="pane" hidden>
+      <div class="toolbar">
+        <select id="recCh" title="Canal"></select>
+        <div class="daynav">
+          <button id="dayPrev" class="icon-btn" title="Día anterior"><i data-icon="chevL"></i></button>
+          <label class="date-pick" title="Elegir fecha">
+            <span id="dayLabel"></span>
+            <input type="date" id="recDate">
+          </label>
+          <button id="dayNext" class="icon-btn" title="Día siguiente"><i data-icon="chevR"></i></button>
+          <button id="dayToday" class="ghost small">Hoy</button>
+        </div>
+        <select id="recQ" title="Las grabaciones suelen guardarse solo en calidad alta; algunos equipos guardan también la baja">
+          <option value="main">Calidad alta</option><option value="sub">Calidad baja</option>
+        </select>
+        <span class="spacer"></span>
+        <form id="gotoForm" class="goto" title="Ir a una hora exacta">
+          <input type="time" id="recTime" step="1" value="00:00:00">
+          <button class="ghost small" type="submit"><i data-icon="play"></i>Ir</button>
+        </form>
+      </div>
+      <div id="recNote" class="note"></div>
+      <div id="player" class="tile big"></div>
+      <div class="transport">
+        <div class="clock num" id="recClock">--:--:--</div>
+        <div class="row">
+          <button id="segPrev" class="icon-btn" title="Grabación anterior"><i data-icon="skipBack"></i></button>
+          <button id="back30" class="ghost small num" title="Retroceder 30 segundos">−30 s</button>
+          <button id="fwd30" class="ghost small num" title="Avanzar 30 segundos">+30 s</button>
+          <button id="segNext" class="icon-btn" title="Grabación siguiente"><i data-icon="skipFwd"></i></button>
+        </div>
+        <span class="spacer"></span>
+        <span id="zoomInfo" class="muted num"></span>
+        <div class="row">
+          <button id="zoomOut" class="icon-btn" title="Alejar"><i data-icon="zoomOut"></i></button>
+          <button id="zoomIn" class="icon-btn" title="Acercar"><i data-icon="zoomIn"></i></button>
+          <button id="zoomFit" class="icon-btn" title="Ver el día completo"><i data-icon="fit"></i></button>
+        </div>
+      </div>
+      <div id="timeline" title="">
+        <canvas id="tl"></canvas>
+        <div id="tlHover" hidden></div>
+      </div>
+      <p class="tl-help muted">Rueda del ratón para acercar · arrastra para desplazar · clic para reproducir</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlgCam">
+  <form method="dialog" id="camForm">
+    <header class="dlg-head">
+      <h3 id="camFormTitle"></h3>
+      <button type="button" class="icon-btn" data-close title="Cerrar"><i data-icon="x"></i></button>
+    </header>
+    <label>Nombre <input name="name" autocomplete="off"></label>
+    <label>Dirección <input name="host" required placeholder="192.168.1.64 o midvr.example.com" autocomplete="off"></label>
+    <div class="row2">
+      <label>Usuario <input name="user" autocomplete="off" value="admin"></label>
+      <label>Contraseña <input name="pass" type="password" autocomplete="new-password"></label>
+    </div>
+    <details class="adv">
+      <summary>Puertos y canales</summary>
+      <div class="row4">
+        <label>RTSP <input name="rtspPort" type="number" min="1" max="65535" value="554"></label>
+        <label>HTTP <input name="httpPort" type="number" min="1" max="65535" value="80"></label>
+        <label>SDK <input name="sdkPort" type="number" min="1" max="65535" placeholder="8000" title="El del QR"></label>
+        <label>Canales <input name="channels" placeholder="auto" title="auto, o una lista como 1-4,6"></label>
+      </div>
+      <p class="muted small">RTSP lleva el vídeo; HTTP permite buscar en qué horas hay grabaciones; el SDK (el puerto del QR) se usa para lo que los otros no den.</p>
+    </details>
+    <p id="camFormErr" class="err"></p>
+    <div class="actions">
+      <button type="button" id="btnDelete" class="danger ghost"><i data-icon="trash"></i>Eliminar</button>
+      <span class="spacer"></span>
+      <button type="button" data-close class="ghost">Cancelar</button>
+      <button type="submit" id="btnSave" class="primary">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgQR">
+  <header class="dlg-head">
+    <h3>Importar QR</h3>
+    <button type="button" class="icon-btn" data-close title="Cerrar"><i data-icon="x"></i></button>
+  </header>
+  <label id="drop" tabindex="0">
+    <i data-icon="image"></i>
+    <strong>Pega la captura del QR (Ctrl+V), arrástrala aquí o haz clic para elegirla</strong>
+    <span class="muted small">También vale pegar el texto del QR</span>
+    <input type="file" id="qrFile" accept="image/*" hidden>
+  </label>
+  <p id="qrErr" class="err"></p>
+  <div id="qrResult" hidden>
+    <p id="qrMeta" class="muted small"></p>
+    <table>
+      <thead><tr><th></th><th>Nombre</th><th>Dirección</th><th>Usuario</th><th>Contraseña</th><th></th></tr></thead>
+      <tbody id="qrRows"></tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <span id="qrProgress" class="muted"></span>
+    <span class="spacer"></span>
+    <button type="button" data-close class="ghost">Cerrar</button>
+    <button type="button" id="qrAdd" class="primary" hidden>Añadir</button>
+  </div>
+</dialog>
+</body>
+</html>

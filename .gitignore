@@ -1,0 +1,18 @@
+# Tus grabadores y credenciales (cifradas, pero personales)
+/data/
+
+# Ejecutables y binarios de terceros: go2rtc y el SDK propietario de Hikvision
+/bin/
+*.exe
+*.dll
+/HCNetSDKCom/
+
+# SDK de Hikvision copiado por scripts/vendor-sdk.* (licencia de Hikvision: no se redistribuye)
+/third_party/*/internal/sdklib/
+*.lib
+HCNetSDK.h
+
+# Paquetes de distribución
+/dist/
+*.zip
+*.exe~
