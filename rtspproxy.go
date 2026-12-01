@@ -120,10 +120,27 @@ func readMsg(br *bufio.Reader, tp *textproto.Reader, onFrame func([]byte) error)
 	}
 }
 
+// rtspNames undoes Go's MIME canonicalization for RTSP headers whose standard
+// spelling differs: some recorders reject "Cseq" with 400 Bad Request.
+var rtspNames = map[string]string{
+	"Cseq":             "CSeq",
+	"Www-Authenticate": "WWW-Authenticate",
+	"Rtp-Info":         "RTP-Info",
+}
+
 func (m *rtspMsg) bytes() []byte {
 	var sb strings.Builder
 	sb.WriteString(m.first + "\r\n")
+	if v := m.hdr.Get("CSeq"); v != "" { // first, as every RTSP client does
+		sb.WriteString("CSeq: " + v + "\r\n")
+	}
 	for k, vs := range m.hdr {
+		if k == "Cseq" {
+			continue
+		}
+		if name, ok := rtspNames[k]; ok {
+			k = name
+		}
 		for _, v := range vs {
 			sb.WriteString(k + ": " + v + "\r\n")
 		}
