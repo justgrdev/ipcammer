@@ -17,6 +17,7 @@ type App struct {
 	rtspPB *rtspProxy
 	g2     *Go2RTC
 	pbSeq  atomic.Int64
+	checks checks
 }
 
 // ---------- cameras ----------
@@ -79,8 +80,10 @@ func portOr(p, def int) int {
 	return def
 }
 
-func view(c Camera) Camera {
+// view is what the UI gets: no password, and whether a check is pending.
+func (a *App) view(c Camera) Camera {
 	c.PassEnc = ""
+	c.Caps.Checking = a.checking(c.ID) || c.Caps.Checked.IsZero()
 	if c.Channels == nil {
 		c.Channels = []int{}
 	}
@@ -90,7 +93,7 @@ func view(c Camera) Camera {
 func (a *App) listCameras(w http.ResponseWriter, r *http.Request) {
 	cams := a.store.list()
 	for i := range cams {
-		cams[i] = view(cams[i])
+		cams[i] = a.view(cams[i])
 	}
 	writeJSON(w, cams)
 }
@@ -106,12 +109,12 @@ func (a *App) createCamera(w http.ResponseWriter, r *http.Request) {
 		httpErr(w, 400, err)
 		return
 	}
-	a.probe(r.Context(), &c)
 	if err := a.store.put(c); err != nil {
 		httpErr(w, 500, err)
 		return
 	}
-	writeJSON(w, view(c))
+	a.startCheck(c.ID) // ports, credentials and channels: in the background
+	writeJSON(w, a.view(c))
 }
 
 func (a *App) updateCamera(w http.ResponseWriter, r *http.Request) {
@@ -131,12 +134,13 @@ func (a *App) updateCamera(w http.ResponseWriter, r *http.Request) {
 	}
 	a.g2.removePrefix(streamPrefix(c.ID))
 	a.sdk.forget(c.ID)
-	a.probe(r.Context(), &c)
+	c.Caps, c.Channels = Caps{}, nil // stale until checked again
 	if err := a.store.put(c); err != nil {
 		httpErr(w, 500, err)
 		return
 	}
-	writeJSON(w, view(c))
+	a.startCheck(c.ID)
+	writeJSON(w, a.view(c))
 }
 
 func (a *App) deleteCamera(w http.ResponseWriter, r *http.Request) {
@@ -150,18 +154,25 @@ func (a *App) deleteCamera(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(204)
 }
 
+// probeCamera checks the device (or joins the check already running) and
+// answers when it is done.
 func (a *App) probeCamera(w http.ResponseWriter, r *http.Request) {
-	c, ok := a.store.get(r.PathValue("id"))
+	id := r.PathValue("id")
+	if _, ok := a.store.get(id); !ok {
+		httpErr(w, 404, errors.New("no existe"))
+		return
+	}
+	select {
+	case <-a.startCheck(id):
+	case <-r.Context().Done():
+		return
+	}
+	c, ok := a.store.get(id)
 	if !ok {
 		httpErr(w, 404, errors.New("no existe"))
 		return
 	}
-	a.probe(r.Context(), &c)
-	if err := a.store.put(c); err != nil {
-		httpErr(w, 500, err)
-		return
-	}
-	writeJSON(w, view(c))
+	writeJSON(w, a.view(c))
 }
 
 // ---------- QR ----------

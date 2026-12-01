@@ -32,6 +32,8 @@ type Caps struct {
 	Play    string `json:"play"`
 	PlaySub bool   `json:"playSub"` // RTSP recordings also exist in low quality
 
+	Checking bool `json:"checking"` // set only in API answers: a check is pending
+
 	Error     string `json:"error"`     // blocks everything
 	LiveError string `json:"liveError"` // why live is unavailable
 	PlayError string `json:"playError"` // why recordings are unavailable

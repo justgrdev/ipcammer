@@ -151,6 +151,7 @@ function watchStart(box, v, hint, retry) {
 
 function health(c) {
   const k = c.caps;
+  if (k.checking) return 'checking';
   if (k.error || (!k.live && !k.play)) return 'bad';
   if (!k.live || !k.play) return 'warn';
   return 'ok';
@@ -161,9 +162,9 @@ function renderList() {
   ul.replaceChildren();
   for (const c of state.cams) {
     const h = health(c);
-    const sub = h === 'bad' && c.caps.error
-      ? c.caps.error
-      : `${c.channels.length} ${c.channels.length === 1 ? 'canal' : 'canales'} · ${c.host}`;
+    const sub = h === 'checking' ? `Comprobando… · ${c.host}`
+      : h === 'bad' && c.caps.error ? c.caps.error
+        : `${c.channels.length} ${c.channels.length === 1 ? 'canal' : 'canales'} · ${c.host}`;
     const edit = el('button', { class: 'icon-btn edit', title: 'Editar', onclick: (e) => { e.stopPropagation(); openCamDialog(c); } }, icon('pencil'));
     const li = el('li', { class: c.id === state.cur?.id ? 'cam on' : 'cam', title: c.host },
       el('span', { class: `dot ${h}` }),
@@ -193,6 +194,23 @@ function select(id) {
   renderView();
 }
 
+// ensureChecked waits for the device check (added devices are saved at once
+// and checked in the background) and refreshes the list and view when done.
+const pendingChecks = new Map();
+function ensureChecked(id) {
+  if (pendingChecks.has(id)) return pendingChecks.get(id);
+  const p = api('POST', `/api/cameras/${id}/probe`)
+    .then((c) => {
+      replaceCam(c);
+      renderList();
+      if (state.cur?.id === id) { state.cur = c; renderView(); }
+    })
+    .catch(() => {})
+    .finally(() => pendingChecks.delete(id));
+  pendingChecks.set(id, p);
+  return p;
+}
+
 function replaceCam(c) {
   const i = state.cams.findIndex((x) => x.id === c.id);
   if (i >= 0) state.cams[i] = c; else state.cams.push(c);
@@ -216,7 +234,7 @@ function renderHead(c) {
   const meta = $('#camMeta');
   meta.replaceChildren(el('span', {}, c.host));
   if (c.caps.model) meta.append(el('span', {}, '·'), el('span', { title: 'Modelo o número de serie' }, c.caps.model));
-  meta.append(capChip('Directo', c.caps.live, c.caps.liveError), capChip('Grabaciones', c.caps.play, c.caps.playError));
+  if (!c.caps.checking) meta.append(capChip('Directo', c.caps.live, c.caps.liveError), capChip('Grabaciones', c.caps.play, c.caps.playError));
   const codec = [...new Set([codecName(c.caps.codecMain), codecName(c.caps.codecSub)].filter(Boolean))].join(' / ');
   if (codec) meta.append(el('span', { class: 'chip', title: 'Códec de vídeo' }, codec));
 
@@ -244,6 +262,14 @@ function renderView() {
     return;
   }
   renderHead(c);
+  $('#checkingPane').hidden = !c.caps.checking;
+  if (c.caps.checking) {
+    $('#banner').hidden = true;
+    $('#live').hidden = $('#rec').hidden = true;
+    for (const b of $('#modeSeg').children) b.disabled = true;
+    ensureChecked(c.id);
+    return;
+  }
 
   // Only offer what the device can do; fall back to the other tab.
   const can = { live: !!c.caps.live, rec: !!c.caps.play };
@@ -748,7 +774,7 @@ async function saveCam(e) {
   const f = $('#camForm');
   const btn = $('#btnSave');
   btn.disabled = true;
-  btn.replaceChildren(el('span', { class: 'spin', style: 'width:14px;height:14px' }), 'Comprobando…');
+  btn.replaceChildren('Guardando…');
   $('#camFormErr').textContent = '';
   try {
     const c = editing
@@ -756,7 +782,7 @@ async function saveCam(e) {
       : await api('POST', '/api/cameras', formBody(f));
     replaceCam(c);
     $('#dlgCam').close();
-    select(c.id);
+    select(c.id); // shows "Comprobando…" until the background check ends
   } catch (err) {
     $('#camFormErr').textContent = err.message;
   } finally {
@@ -782,7 +808,7 @@ async function reprobe() {
   try {
     const c = await api('POST', `/api/cameras/${state.cur.id}/probe`);
     replaceCam(c);
-    state.cur = c;
+    if (state.cur?.id === c.id) state.cur = c;
     renderList();
     renderView();
   } catch (e) {
@@ -866,11 +892,12 @@ async function addFromQR() {
   let last = null;
   const failed = [];
   for (const [i, d] of list.entries()) {
-    $('#qrProgress').textContent = `Comprobando ${i + 1} de ${list.length}: ${d.name}…`;
+    $('#qrProgress').textContent = `Añadiendo ${i + 1} de ${list.length}…`;
     try {
       last = await api('POST', '/api/cameras', { name: d.name, host: d.host, user: d.user, pass: d.pass, sdkPort: d.sdkPort });
       replaceCam(last);
       renderList();
+      ensureChecked(last.id);
     } catch (e) {
       failed.push(`${d.name}: ${e.message}`);
     }
@@ -968,4 +995,5 @@ function wire() {
 wire();
 await customElements.whenDefined('video-stream');
 await loadCams();
+for (const c of state.cams) if (c.caps.checking) ensureChecked(c.id);
 if (localStorage.cam && state.cams.some((c) => c.id === localStorage.cam)) select(localStorage.cam);

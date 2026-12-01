@@ -56,7 +56,7 @@
 
 2. Run `ipcammer.exe`. A window opens with the interface (served at `http://127.0.0.1:8090`), plus a console with the log. Closing the console stops the app and its helper processes.
 
-3. Click **Importar QR** (Import QR) and paste the QR screenshot. Tick the devices you want and click **Añadir** (Add). Each device is checked when added, which takes a few seconds.
+3. Click **Importar QR** (Import QR) and paste the QR screenshot. Tick the devices you want and click **Añadir** (Add). Devices are added instantly; each one is then checked in the background (ports, credentials, channels) and shows as "Comprobando…" (checking) until it is ready.
 
 ## Usage
 

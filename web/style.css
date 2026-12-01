@@ -81,6 +81,10 @@ input::placeholder { color: var(--faint); }
 .dot.ok { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .dot.warn { background: var(--warn); }
 .dot.bad { background: var(--bad); }
+.dot.checking { background: var(--muted); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.checking-pane { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.checking-pane p { margin: 6px 0 0; }
 .cam .name { font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cam .sub { grid-column: 2; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cam .sub.bad { color: var(--bad); }

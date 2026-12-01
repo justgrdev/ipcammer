@@ -56,7 +56,7 @@
 
 2. Ejecuta `ipcammer.exe`. Se abre una ventana con la interfaz (servida en `http://127.0.0.1:8090`) y una consola con el registro. Al cerrar la consola se detiene la app (y sus procesos auxiliares).
 
-3. Pulsa **Importar QR** y pega la captura del QR. Marca los equipos que quieras y pulsa **Añadir**. Cada equipo se comprueba al añadirlo, lo que tarda unos segundos.
+3. Pulsa **Importar QR** y pega la captura del QR. Marca los equipos que quieras y pulsa **Añadir**. Se añaden al instante; después cada uno se comprueba en segundo plano (puertos, usuario, canales) y aparece como «Comprobando…» hasta que está listo.
 
 ## Uso
 
