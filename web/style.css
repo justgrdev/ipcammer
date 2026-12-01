@@ -147,6 +147,10 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 }
 .tile .msg.bad { color: #f3b1ab; }
 .tile .msg .retry { pointer-events: auto; }
+.tile .slow {
+  position: absolute; left: 12px; right: 12px; bottom: 56px; padding: 8px 12px; /* clear of the camera's date (top) and the controls */ border-radius: 8px; pointer-events: none;
+  background: rgba(20, 16, 6, .82); border: 1px solid rgba(240, 180, 60, .45); color: #f5d38a; font-size: 12.5px; line-height: 1.4;
+}
 .spin { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .tile.big { flex: 1; margin: 0 16px; }

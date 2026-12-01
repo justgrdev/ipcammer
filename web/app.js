@@ -492,7 +492,8 @@ async function playAt(sec) {
     watchStart(box, v, recHint(), () => playAt(state.rec.start));
     // A picture is the proof: drop any "no recordings found" note left by the search.
     v.video?.addEventListener('playing', () => { $('#recNote').textContent = ''; }, { once: true });
-    state.clockTimer = setInterval(() => updateClock(v.video), 250);
+    const fc = frameClock(v.video);
+    state.clockTimer = setInterval(() => updateClock(v.video, fc, box), 250);
   } catch (e) {
     setMsg(box, e.message, 'bad', () => playAt(sec));
   }
@@ -520,13 +521,73 @@ function updateClockText(t) {
   $('#recClock').replaceChildren(hms(t));
 }
 
-function updateClock(video) {
+// frameClock follows the frames actually shown: `played` is the seconds of
+// recording from the first frame to the latest one. video.currentTime can't
+// be used for this: over WebRTC it runs with the wall clock even while the
+// picture is frozen waiting for data.
+function frameClock(video) {
+  if (!video?.requestVideoFrameCallback) return null; // then currentTime it is
+  const fc = { played: null, samples: [] };
+  let prevT, prevNow;
+  const onFrame = (now, m) => {
+    if (!video.isConnected) return;
+    // WebRTC frames carry their 90 kHz RTP time; MSE ones their media time.
+    const t = m.rtpTimestamp ?? Math.round(m.mediaTime * 90000);
+    if (prevT == null) fc.played = 0;
+    else {
+      const d = ((t - prevT) >>> 0) / 90000; // >>> 0: RTP time wraps at 2^32
+      // Frames are shown at most at real speed, so a step larger than the
+      // time that passed is a timestamp jump (a reconnection, a new clip):
+      // count it as nothing rather than as hours played.
+      if (d <= (now - prevNow) / 1000 + 1) fc.played += d;
+    }
+    prevT = t;
+    prevNow = now;
+    video.requestVideoFrameCallback(onFrame);
+  };
+  video.requestVideoFrameCallback(onFrame);
+  return fc;
+}
+
+// arrivalSpeed is how many seconds of recording were shown per second over
+// the last few seconds, or null while there isn't enough to tell.
+function arrivalSpeed(fc, video) {
+  const now = performance.now();
+  if (fc.played == null || video.paused) {
+    fc.samples = [];
+    return null;
+  }
+  fc.samples.push([now, fc.played]);
+  while (now - fc.samples[0][0] > 8000) fc.samples.shift();
+  const [t0, p0] = fc.samples[0];
+  if (now - t0 < 6000) return null;
+  return (fc.played - p0) / ((now - t0) / 1000);
+}
+
+// showSlow tells why the picture keeps stopping when the recording arrives
+// slower than it plays: no amount of buffering fixes that, only less data.
+function showSlow(box, speed) {
+  let n = box.querySelector('.slow');
+  if (speed == null || speed > 0.85) {
+    n?.remove();
+    return;
+  }
+  if (speed > 0.6 && !n) return;
+  if (!n) box.append(n = el('div', { class: 'slow' }));
+  const pct = Math.max(1, Math.round(speed * 100));
+  n.textContent = `Conexión lenta: la grabación llega al ${pct} % de su velocidad, así que se verá a saltos. `
+    + 'El grabador la guarda con más calidad de la que su conexión a internet puede enviar.';
+}
+
+function updateClock(video, fc, box) {
   const r = state.rec;
   if (!video || r.start == null) return;
-  r.now = realTime(r.segs, r.start, video.currentTime || 0);
+  const played = fc ? fc.played ?? 0 : video.currentTime || 0;
+  r.now = realTime(r.segs, r.start, played);
   updateClockText(r.now);
   tl.follow(r.now);
   tl.draw();
+  if (fc) showSlow(box, arrivalSpeed(fc, video));
 }
 
 function updateTransport() {
