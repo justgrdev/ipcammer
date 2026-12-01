@@ -1,237 +1,239 @@
 <p align="center">
-  <img src="assets/icon.png" alt="Logotipo de IPCammer: el objetivo de una cámara con un punto rojo de grabación" width="96" height="96">
+  <img src="assets/icon.png" alt="IPCammer logo: a camera lens with a red recording dot" width="96" height="96">
 </p>
 
 <h1 align="center">IPCammer</h1>
 
+<p align="center"><strong>English</strong> · <a href="README.es.md">Español</a></p>
+
 <p align="center">
-  Visor de escritorio para grabadores <strong>Hikvision / Safire</strong> (DVR y NVR) en Windows.<br>
-  Importa los QR que exporta Hik-Connect, mira varias cámaras a la vez y revisa las grabaciones, sin necesidad de un móvil Android.
+  Desktop viewer for <strong>Hikvision / Safire</strong> recorders (DVR and NVR) on Windows.<br>
+  Import the QR codes exported by Hik-Connect, watch several cameras at once and review recordings, without an Android phone.
 </p>
 
 <p align="center">
-  <a href="#inicio-rápido">Inicio rápido</a> ·
-  <a href="#uso">Uso</a> ·
-  <a href="#cómo-se-conecta-a-cada-equipo">Cómo se conecta</a> ·
-  <a href="#solución-de-problemas">Problemas</a> ·
-  <a href="#compilar-desde-el-código">Compilar</a>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#how-it-connects-to-each-device">How it connects</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#building-from-source">Build</a>
 </p>
 
-> **Estado:** proyecto personal en uso, solo para **Windows 64 bits**. Probado con grabadores Hikvision de la serie DS-72xx; Safire fabrica sobre equipos Hikvision y usa el mismo QR, pero no se ha probado con uno. Otras marcas no están soportadas.
+> **Status:** personal project in active use, **Windows 64-bit only**. Tested with Hikvision recorders of the DS-72xx series; Safire builds on Hikvision hardware and uses the same QR format, but has not been tested. Other brands are not supported. **The interface is in Spanish**; button names below are given as they appear on screen.
 
-## Qué hace
+## What it does
 
-- **Importa los QR de Hik-Connect / iVMS / Safire**: pegando una captura (Ctrl+V), arrastrando la imagen o pegando el texto. Descifra la dirección, el usuario y la contraseña de cada equipo.
-- **Lista de grabadores** guardada en tu PC, con el estado de cada uno: qué funciona (directo, grabaciones) y, si algo falla, por qué.
-- **Directo en rejilla** de 1, 4, 9 o 16 canales. Solo se ofrecen los tamaños que tienen sentido para el número de cámaras. La rejilla usa la calidad baja para gastar poco ancho de banda; con doble clic, un canal pasa a pantalla grande en calidad alta.
-- **Grabaciones** con una línea de tiempo que marca en verde lo grabado. Se puede acercar con la rueda del ratón hasta 5 minutos, desplazar arrastrando y reproducir con un clic. Hay botones para día anterior/siguiente, grabación anterior/siguiente y ±30 s.
-- **Audio** del canal que elijas, si la cámara lo graba.
-- **Funciona con equipos a medio configurar**: si un sitio solo tiene abierto el puerto del QR (el del SDK de Hikvision) y no el de vídeo estándar, se conecta igualmente por el SDK.
+- **Imports Hik-Connect / iVMS / Safire QR codes**: paste a screenshot (Ctrl+V), drag the image in or paste the QR text. It decrypts the address, user and password of each device.
+- **Recorder list** stored on your PC, with the state of each one: what works (live, recordings) and, if something fails, why.
+- **Live grid** of 1, 4, 9 or 16 channels. Only the sizes that make sense for the number of cameras are offered. The grid uses the low-quality substream to save bandwidth; double-click a channel to see it large in high quality.
+- **Recordings** with a timeline that marks recorded spans in green. Zoom in with the mouse wheel down to 5 minutes, drag to pan and click to play. Buttons for previous/next day, previous/next recording and ±30 s.
+- **Audio** from the channel you pick, if the camera records it.
+- **Works with half-configured sites**: if a site only forwards the port in the QR (Hikvision's SDK port) and not the standard video port, it still connects through the SDK.
 
-## Inicio rápido
+## Quick start
 
-**Requisitos**
+**Requirements**
 
-- Windows 10 u 11 de 64 bits.
-- Microsoft Edge o Google Chrome. La app se abre como una ventana propia de uno de los dos; si no encuentra ninguno, usa el navegador predeterminado.
-- Acceso de red al grabador: en tu red local, o por Internet con sus puertos redirigidos (ver [Cómo se conecta](#cómo-se-conecta-a-cada-equipo)).
+- Windows 10 or 11, 64-bit.
+- Microsoft Edge or Google Chrome. The app opens as its own window in one of them; if neither is found it uses the default browser.
+- Network access to the recorder: on your local network, or over the Internet with its ports forwarded (see [How it connects](#how-it-connects-to-each-device)).
 
-**Arranque**
+**Running it**
 
-1. Coloca los archivos con esta estructura:
+1. Lay out the files like this:
 
    ```text
    IPCammer/
    ├── ipcammer.exe
    ├── bin/
-   │   ├── go2rtc.exe            # obligatorio
-   │   ├── hiksdk.exe            # opcional: equipos que solo exponen el puerto del SDK
-   │   └── *.dll, HCNetSDKCom/   # SDK de Hikvision, lo usa hiksdk.exe
-   └── data/                     # se crea solo
+   │   ├── go2rtc.exe            # required
+   │   ├── hiksdk.exe            # optional: devices that only expose the SDK port
+   │   └── *.dll, HCNetSDKCom/   # Hikvision SDK, used by hiksdk.exe
+   └── data/                     # created automatically
    ```
 
-   `go2rtc.exe` se obtiene de las [publicaciones de go2rtc](https://github.com/AlexxIT/go2rtc/releases) (archivo `go2rtc_win64.zip`; probado con la v1.10.0). Para `hiksdk.exe` y las DLL, ver [Compilar desde el código](#compilar-desde-el-código).
+   Get `go2rtc.exe` from the [go2rtc releases](https://github.com/AlexxIT/go2rtc/releases) (file `go2rtc_win64.zip`; tested with v1.10.0). For `hiksdk.exe` and the DLLs, see [Building from source](#building-from-source).
 
-2. Ejecuta `ipcammer.exe`. Se abre una ventana con la interfaz (servida en `http://127.0.0.1:8090`) y una consola con el registro. Al cerrar la consola se detiene la app (y sus procesos auxiliares).
+2. Run `ipcammer.exe`. A window opens with the interface (served at `http://127.0.0.1:8090`), plus a console with the log. Closing the console stops the app and its helper processes.
 
-3. Pulsa **Importar QR** y pega la captura del QR. Marca los equipos que quieras y pulsa **Añadir**. Cada equipo se comprueba al añadirlo, lo que tarda unos segundos.
+3. Click **Importar QR** (Import QR) and paste the QR screenshot. Tick the devices you want and click **Añadir** (Add). Each device is checked when added, which takes a few seconds.
 
-## Uso
+## Usage
 
-### Directo
+### Live
 
-| Acción | Cómo |
+| Action | How |
 |---|---|
-| Cambiar el tamaño de la rejilla | Iconos de rejilla de la barra superior |
-| Ver más canales | Flechas ‹ › (aparecen si hay más canales que huecos) |
-| Ver un canal en grande, en calidad alta | Doble clic en el canal, o el botón ⤢ al pasar el ratón |
-| Escuchar un canal | Botón de altavoz al pasar el ratón (suena un solo canal a la vez) |
-| Pantalla completa | Botón ⤢ a la derecha de la barra |
+| Change the grid size | Grid icons in the top bar |
+| See more channels | ‹ › arrows (shown when there are more channels than tiles) |
+| See a channel large, in high quality | Double-click it, or the ⤢ button on hover |
+| Listen to a channel | Speaker button on hover (only one channel plays sound at a time) |
+| Full screen | ⤢ button on the right of the bar |
 
-### Grabaciones
+### Recordings
 
-| Acción | Cómo |
+| Action | How |
 |---|---|
-| Reproducir desde un momento | Clic en la línea de tiempo. En un hueco sin grabación, salta a la siguiente |
-| Acercar / alejar | Rueda del ratón sobre la barra (se centra en el puntero), o los botones de lupa |
-| Desplazar la barra | Arrastrar con el ratón, o rueda con Mayús |
-| Saber qué hay en un punto | Pasar el ratón: muestra la hora exacta y si está grabado |
-| Cambiar de día | ‹ › junto a la fecha, clic en la fecha para elegirla, o **Hoy** |
-| Saltar entre grabaciones | ⏮ ⏭ (grabación anterior/siguiente) y −30 s / +30 s |
-| Ir a una hora exacta | Caja de hora + **Ir** |
+| Play from a moment | Click the timeline. Clicking a gap jumps to the next recording |
+| Zoom in / out | Mouse wheel over the timeline (centered on the pointer), or the magnifier buttons |
+| Pan the timeline | Drag with the mouse, or Shift + wheel |
+| See what is at a point | Hover: shows the exact time and whether it was recorded |
+| Change day | ‹ › next to the date, click the date to pick one, or **Hoy** (Today) |
+| Jump between recordings | ⏮ ⏭ (previous/next recording) and −30 s / +30 s |
+| Go to an exact time | Time box + **Ir** (Go) |
 
-Durante la reproducción la barra sigue sola al cabezal, salvo que acabes de moverla o acercarla tú.
+While playing, the timeline follows the playhead unless you have just moved or zoomed it yourself.
 
-### Línea de comandos
+### Command line
 
 ```text
-ipcammer.exe                       abre la interfaz en http://127.0.0.1:8090
-ipcammer.exe -no-window            arranca sin abrir la ventana
-ipcammer.exe -addr 0.0.0.0:8090    accesible desde otros equipos de tu red (ver Seguridad)
+ipcammer.exe                       opens the interface at http://127.0.0.1:8090
+ipcammer.exe -no-window            starts without opening the window
+ipcammer.exe -addr 0.0.0.0:8090    reachable from other devices on your network (see Security)
 ```
 
-Si ya hay una instancia abierta, ejecutarla de nuevo solo abre otra ventana hacia la existente.
+If an instance is already running, starting it again just opens another window onto the existing one.
 
-## Cómo se conecta a cada equipo
+## How it connects to each device
 
-Un grabador Hikvision ofrece varios protocolos, cada uno en su puerto. Desde Internet solo llegas a los puertos que se redirigieron en el router de ese sitio, y por eso cada equipo puede comportarse distinto. La app lo comprueba al añadir cada equipo (y con el botón ⟳) y elige sola, por separado para el directo y para las grabaciones:
+A Hikvision recorder offers several protocols, each on its own port. From the Internet you can only reach the ports the site's router forwards, so each device can behave differently. The app checks this when a device is added (and with the ⟳ button) and picks on its own, separately for live view and recordings:
 
-| Protocolo | Puerto por defecto | Para qué lo usa la app |
+| Protocol | Default port | What the app uses it for |
 |---|---|---|
-| **RTSP** (estándar) | 554 | Directo; primera opción también para grabaciones |
-| **HTTP / ISAPI** (API de Hikvision) | 80 | Buscar en qué horas hay grabaciones |
-| **SDK de Hikvision** (privado) | 8000; es el puerto que viene en el QR | Lo que los anteriores no den: directo, grabaciones o la búsqueda de horas |
+| **RTSP** (standard) | 554 | Live view; also first choice for recordings |
+| **HTTP / ISAPI** (Hikvision's API) | 80 | Finding which times have recordings |
+| **Hikvision SDK** (private) | 8000; it is the port in the QR | Whatever the others can't provide: live, recordings or the recording search |
 
-En la cabecera de cada equipo verás, por ejemplo, `Directo · RTSP` y `Grabaciones · SDK`: indica por dónde va cada cosa.
+Each device's header shows, for example, `Directo · RTSP` (live) and `Grabaciones · SDK` (recordings): which way each feature goes.
 
 ```text
-navegador ── WebRTC/MSE ──▶ ipcammer.exe ──▶ go2rtc.exe ──RTSP──────────────▶ grabador
-                                 │               ▲
-                                 │               └── MPEG-TS ── hiksdk.exe ──SDK──▶ grabador
-                                 └── ISAPI / búsquedas ─────────────────────────────▶ grabador
+browser ── WebRTC/MSE ──▶ ipcammer.exe ──▶ go2rtc.exe ──RTSP──────────────▶ recorder
+                               │               ▲
+                               │               └── MPEG-TS ── hiksdk.exe ──SDK──▶ recorder
+                               └── ISAPI / searches ──────────────────────────────▶ recorder
 ```
 
-- **go2rtc** reenvía el vídeo al navegador sin recodificarlo y solo mientras alguien lo mira.
-- **hiksdk.exe** habla el SDK y entrega el vídeo a go2rtc. Va como programa aparte para que un fallo del SDK no tumbe la app. Arranca solo cuando algún equipo lo necesita.
-- Las grabaciones por RTSP pasan por un intermediario interno que pide al grabador la hora exacta. Sin él, los grabadores Hikvision empiezan por el principio del archivo, que puede ser horas antes.
+- **go2rtc** forwards the video to the browser without re-encoding it, and only while someone is watching.
+- **hiksdk.exe** speaks the SDK and hands the video to go2rtc. It is a separate program so that an SDK crash cannot take the app down, and it only starts when a device needs it.
+- RTSP recordings go through an internal proxy that asks the recorder for the exact time. Without it, Hikvision recorders start at the beginning of the file, which can be hours earlier.
 
 <details>
-<summary><strong>Detalles técnicos</strong></summary>
+<summary><strong>Technical details</strong></summary>
 
-- **Rutas RTSP:** directo en `/Streaming/Channels/{canal}01` (alta) y `{canal}02` (baja); grabaciones en `/Streaming/tracks/{canal}01?starttime=…&endtime=…`. Los grabadores ignoran ese `starttime` y solo respetan la hora si la orden `PLAY` lleva `Range: clock=…`. go2rtc no envía esa cabecera, así que `rtspproxy.go` la añade junto con las credenciales.
-- **SDK:** entrega MPEG-PS; `internal/psmux` lo reempaqueta a MPEG-TS sin recodificar. También alinea las marcas de tiempo cuando una grabación salta un hueco, para que el reproductor no se atasque.
-- **Audio:** se reenvía el que traiga el equipo (normalmente G.711). Por RTSP pasa tal cual; por SDK, el G.711 µ-law se convierte a A-law con una tabla fija, porque go2rtc solo entiende A-law.
-- **Canales:** por RTSP se prueban del 1 al 32. Por SDK se abre cada canal que declara el grabador y solo se conservan los que entregan imagen, porque un grabador declara también entradas sin cámara.
-- **Búsqueda por SDK:** usa `NET_DVR_FindFile_V30`, porque los grabadores antiguos rechazan la V50.
+- **RTSP paths:** live at `/Streaming/Channels/{channel}01` (high) and `{channel}02` (low); recordings at `/Streaming/tracks/{channel}01?starttime=…&endtime=…`. Recorders ignore that `starttime` and only honor the time if the `PLAY` request carries `Range: clock=…`. go2rtc does not send that header, so `rtspproxy.go` adds it, along with the credentials.
+- **SDK:** delivers MPEG-PS; `internal/psmux` repackages it as MPEG-TS without re-encoding. It also smooths timestamps when a recording jumps a gap, so the player does not stall.
+- **Audio:** whatever the device sends is forwarded (usually G.711). Over RTSP it passes through as is; over the SDK, G.711 µ-law is converted to A-law with a fixed table, because go2rtc only understands A-law.
+- **Channels:** over RTSP, channels 1 to 32 are probed. Over the SDK, each channel the recorder declares is opened and only those that deliver a picture are kept, because recorders also declare inputs with no camera.
+- **SDK search:** uses `NET_DVR_FindFile_V30`, because older recorders reject V50.
 </details>
 
-## Seguridad y privacidad
+## Security and privacy
 
-- **Las contraseñas se guardan cifradas** en `data/cameras.json` con DPAPI de Windows: solo tu usuario de Windows, en este equipo, puede descifrarlas. Si copias la carpeta a otro PC, tendrás que volver a escribirlas.
-- **La interfaz no tiene contraseña.** Por defecto solo escucha en `127.0.0.1`, es decir, solo es accesible desde este PC. Con `-addr 0.0.0.0:8090`, cualquiera en tu red podrá ver las cámaras y descifrar los QR que pegue; úsalo solo en redes de confianza.
-- **Los QR exportados no protegen las credenciales.** La "contraseña del QR" se cifra con una clave fija igual en todos los equipos, así que quien tenga el QR tiene el usuario y la contraseña. Trátalos como contraseñas.
-- Si una contraseña es incorrecta, la comprobación se detiene enseguida, para que el grabador no bloquee la cuenta por intentos fallidos.
+- **Passwords are stored encrypted** in `data/cameras.json` with Windows DPAPI: only your Windows user, on this machine, can decrypt them. If you copy the folder to another PC you will have to type them again.
+- **The interface has no password.** By default it only listens on `127.0.0.1`, so it is only reachable from this PC. With `-addr 0.0.0.0:8090`, anyone on your network can watch the cameras and decode the QR codes they paste; use it only on trusted networks.
+- **Exported QR codes do not protect the credentials.** The "QR password" is encrypted with a fixed key that is the same on every device, so whoever has the QR has the user and password. Treat them like passwords.
+- If a password is wrong, the check stops right away, so the recorder does not lock the account after failed attempts.
 
-## Solución de problemas
-
-<details>
-<summary><strong>"Solo responde el puerto 8000 (SDK de Hikvision)…"</strong></summary>
-
-El router de ese sitio solo redirige el puerto del SDK. Comprueba que `bin/hiksdk.exe` y sus DLL están en su sitio: con ellos la app usa el SDK. Sin ellos, la alternativa es redirigir también el 554 (RTSP).
-</details>
+## Troubleshooting
 
 <details>
-<summary><strong>Un canal sale negro o con "Sin imagen"</strong></summary>
+<summary><strong>"Solo responde el puerto 8000 (SDK de Hikvision)…" (only port 8000 answers)</strong></summary>
 
-- El canal puede no tener cámara conectada. Muchos grabadores muestran entonces una pantalla de "NO VIDEO".
-- En pantalla grande, prueba la calidad **Baja**: el navegador puede no decodificar H.265 en calidad alta en equipos antiguos.
-- Usa **Reintentar** o el botón ⟳ de la cabecera para volver a comprobar el equipo.
+That site's router only forwards the SDK port. Make sure `bin/hiksdk.exe` and its DLLs are in place: with them, the app uses the SDK. Without them, the alternative is to also forward port 554 (RTSP).
 </details>
 
 <details>
-<summary><strong>La barra de grabaciones no muestra marcas verdes</strong></summary>
+<summary><strong>A channel is black or shows "Sin imagen" (no picture)</strong></summary>
 
-Si el equipo no deja buscar grabaciones (ni por HTTP ni por SDK), la barra no puede saber qué horas están grabadas, pero hacer clic sigue reproduciendo esa hora. En equipos que graban por movimiento, los clips duran segundos: acerca la barra con la rueda para verlos.
+- The channel may have no camera connected. Many recorders then show a "NO VIDEO" screen.
+- In the large view, try the **Baja** (low) quality: the browser may not decode high-quality H.265 on older PCs.
+- Use **Reintentar** (Retry) or the ⟳ button in the header to check the device again.
 </details>
 
 <details>
-<summary><strong>"Usuario o contraseña incorrectos" o cuenta bloqueada</strong></summary>
+<summary><strong>The recordings timeline shows no green marks</strong></summary>
 
-Corrige la contraseña con el lápiz del equipo. Si el grabador bloqueó el usuario por intentos fallidos, espera unos minutos (el tiempo depende del grabador) antes de volver a comprobar.
+If the device does not allow searching recordings (neither over HTTP nor the SDK), the timeline cannot know which times were recorded, but clicking still plays that time. On recorders that record on motion, clips last a few seconds: zoom in with the wheel to see them.
 </details>
 
-## Compilar desde el código
+<details>
+<summary><strong>"Usuario o contraseña incorrectos" (wrong user or password) or a locked account</strong></summary>
 
-Requisitos: Go 1.27 o superior. El programa principal no necesita el SDK de Hikvision ni un compilador de C.
+Fix the password with the device's pencil button. If the recorder locked the user after failed attempts, wait a few minutes (how long depends on the recorder) before checking again.
+</details>
+
+## Building from source
+
+Requirements: Go 1.27 or later. The main program needs neither the Hikvision SDK nor a C compiler.
 
 ```powershell
 go test ./...
 go build -o ipcammer.exe .
 ```
 
-`cmd/hiksdk` solo se compila con la etiqueta `hiksdk`, así que `go build ./...` y `go vet ./...` funcionan en un clon recién descargado.
+`cmd/hiksdk` only builds with the `hiksdk` tag, so `go build ./...` and `go vet ./...` work on a fresh clone.
 
-### `hiksdk.exe` (opcional)
+### `hiksdk.exe` (optional)
 
-Necesita el **SDK de Hikvision**, que no se incluye en este repositorio porque tiene licencia propia de Hikvision, y un compilador de C++ (mingw-w64) en el `PATH`.
+It needs the **Hikvision SDK**, which is not included in this repository because it is under Hikvision's own license, and a C++ compiler (mingw-w64) on the `PATH`.
 
-1. Descarga el *Device Network SDK* para Windows 64 bits desde la web de soporte de Hikvision y descomprímelo; debe contener las carpetas `incEn` y `lib`.
-2. Cópialo dentro del envoltorio en Go:
+1. Download the *Device Network SDK* for Windows 64-bit from Hikvision's support site and extract it; it must contain the `incEn` and `lib` folders.
+2. Copy it into the Go wrapper:
 
    ```powershell
-   .\third_party\go-hikvision-sdk\scripts\vendor-sdk.ps1 -Win64Sdk C:\ruta\al\sdk
+   .\third_party\go-hikvision-sdk\scripts\vendor-sdk.ps1 -Win64Sdk C:\path\to\sdk
    ```
 
-3. Compila:
+3. Build:
 
    ```powershell
    $env:CGO_ENABLED = 1
    go build -tags hiksdk -o bin\hiksdk.exe .\cmd\hiksdk
    ```
 
-4. Copia a `bin\` todos los `*.dll` y la carpeta `HCNetSDKCom` de `lib` del SDK.
+4. Copy every `*.dll` and the `HCNetSDKCom` folder from the SDK's `lib` into `bin\`.
 
-### Icono del ejecutable
+### Executable icon
 
-El icono ya va incrustado: `rsrc_windows_amd64.syso` es un recurso de Windows que `go build` incluye solo. El original está en [`assets/`](assets/) (`icon.png`, `icon.ico`; la versión vectorial es [`web/icon.svg`](web/icon.svg)). Si cambias el icono, regenera el recurso, por ejemplo con [go-winres](https://github.com/tc-hib/go-winres):
+The icon is already embedded: `rsrc_windows_amd64.syso` is a Windows resource that `go build` picks up automatically. The source is in [`assets/`](assets/) (`icon.png`, `icon.ico`; the vector version is [`web/icon.svg`](web/icon.svg)). If you change the icon, regenerate the resource, for example with [go-winres](https://github.com/tc-hib/go-winres):
 
 ```powershell
 go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --icon assets/icon.png --product-name IPCammer
 ```
 
-### Estructura del proyecto
+### Project layout
 
-| Ruta | Contenido |
+| Path | Contents |
 |---|---|
-| `main.go`, `api.go`, `video.go` | Arranque, API HTTP local y vídeo |
-| `probe.go` | Comprobación de cada equipo: puertos, credenciales, canales, qué funciona por dónde |
-| `qr.go`, `hikaes.go` | Decodificación de los QR exportados (AES de 4 rondas de Hikvision) |
-| `rtsp.go`, `isapi.go`, `digest.go` | Clientes mínimos de RTSP e ISAPI con autenticación Digest |
-| `rtspproxy.go` | Intermediario RTSP que pide la hora exacta en las grabaciones |
-| `go2rtc.go`, `sdk.go` | Gestión de los procesos `go2rtc.exe` y `hiksdk.exe` |
-| `cmd/hiksdk/` | Auxiliar que habla el SDK de Hikvision |
-| `internal/psmux/` | Conversión MPEG-PS → MPEG-TS sin recodificar, con audio G.711 |
-| `third_party/go-hikvision-sdk/` | Envoltorio Go del SDK (copia modificada, ver [Licencia](#licencia)) |
-| `web/` | Interfaz: HTML, CSS y JavaScript sin frameworks, incrustada en el `.exe` |
-| `assets/`, `rsrc_windows_amd64.syso` | Icono de la aplicación y recurso de Windows que lo incrusta en el `.exe` |
+| `main.go`, `api.go`, `video.go` | Startup, local HTTP API and video |
+| `probe.go` | Device check: ports, credentials, channels, which feature goes which way |
+| `qr.go`, `hikaes.go` | Decoding exported QR codes (Hikvision's 4-round AES) |
+| `rtsp.go`, `isapi.go`, `digest.go` | Minimal RTSP and ISAPI clients with Digest authentication |
+| `rtspproxy.go` | RTSP proxy that requests the exact time for recordings |
+| `go2rtc.go`, `sdk.go` | Management of the `go2rtc.exe` and `hiksdk.exe` processes |
+| `cmd/hiksdk/` | Helper that speaks the Hikvision SDK |
+| `internal/psmux/` | MPEG-PS → MPEG-TS conversion without re-encoding, with G.711 audio |
+| `third_party/go-hikvision-sdk/` | Go wrapper for the SDK (modified copy, see [License](#license)) |
+| `web/` | Interface: HTML, CSS and framework-free JavaScript, embedded in the `.exe` |
+| `assets/`, `rsrc_windows_amd64.syso` | App icon and the Windows resource that embeds it in the `.exe` |
 
-## Licencia
+## License
 
-El código de IPCammer se publica bajo la licencia **[0BSD](LICENSE)**: puedes usarlo, copiarlo, modificarlo y distribuirlo para cualquier fin, sin obligación de mencionar a los autores.
+IPCammer's code is released under the **[0BSD](LICENSE)** license: you may use, copy, modify and distribute it for any purpose, with no obligation to credit the authors.
 
-Esa licencia **no** se aplica al código de terceros, que conserva la suya:
+That license does **not** apply to third-party code, which keeps its own:
 
-- [go2rtc](https://github.com/AlexxIT/go2rtc) de AlexxIT (MIT): no está en este repositorio; se distribuye aparte como `bin/go2rtc.exe`.
-- [go-hikvision-sdk](https://github.com/elyor04/go-hikvision-sdk) de Elyor Tuxtamuratov (MIT): incluido en `third_party/` con un cambio, la búsqueda de grabaciones usa `NET_DVR_FindFile_V30` porque los grabadores antiguos rechazan la V50.
-- [gozxing](https://github.com/makiuchi-d/gozxing) (MIT) y los módulos `golang.org/x/*` (BSD-3-Clause), compilados dentro de `ipcammer.exe`.
+- [go2rtc](https://github.com/AlexxIT/go2rtc) by AlexxIT (MIT): not in this repository; distributed separately as `bin/go2rtc.exe`.
+- [go-hikvision-sdk](https://github.com/elyor04/go-hikvision-sdk) by Elyor Tuxtamuratov (MIT): included in `third_party/` with one change, the recording search uses `NET_DVR_FindFile_V30` because older recorders reject V50.
+- [gozxing](https://github.com/makiuchi-d/gozxing) (MIT) and the `golang.org/x/*` modules (BSD-3-Clause), compiled into `ipcammer.exe`.
 
-Los textos completos están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); inclúyelo si distribuyes los ejecutables.
+The full texts are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); include it if you distribute the executables.
 
-El **SDK de Hikvision** es software propietario de Hikvision. No forma parte de este repositorio ni debe incluirse en ninguna distribución: cada usuario debe descargarlo de Hikvision y aceptar sus condiciones.
+The **Hikvision SDK** is proprietary Hikvision software. It is not part of this repository and must not be included in any distribution: each user must download it from Hikvision and accept its terms.
 
-## Aviso legal
+## Legal notice
 
-- IPCammer es un proyecto independiente, sin relación con Hikvision ni con Safire, y sin su respaldo. "Hikvision", "Hik-Connect", "iVMS" y "Safire" son marcas de sus respectivos dueños y aquí solo se usan para indicar con qué equipos es compatible.
-- La lectura de los QR exportados se basa en el análisis del formato con fines de interoperabilidad: permite a cada usuario acceder a **sus propios** equipos con las credenciales que ya tiene. No sirve para acceder a equipos ajenos ni elude ninguna protección de los grabadores.
-- Úsalo solo con grabadores que te pertenezcan o que tengas autorización para ver. Grabar o mirar cámaras puede estar regulado por las leyes de protección de datos de tu país.
-- Se distribuye "tal cual", sin garantías (ver [LICENSE](LICENSE)).
+- IPCammer is an independent project, not affiliated with or endorsed by Hikvision or Safire. "Hikvision", "Hik-Connect", "iVMS" and "Safire" are trademarks of their respective owners and are only used here to state which devices it works with.
+- Reading the exported QR codes is based on analysis of the format for interoperability: it lets each user reach **their own** devices with the credentials they already have. It cannot be used to access other people's devices and does not bypass any protection of the recorders.
+- Only use it with recorders you own or are authorized to view. Recording or watching cameras may be regulated by the data-protection laws of your country.
+- Provided "as is", without warranty (see [LICENSE](LICENSE)).
