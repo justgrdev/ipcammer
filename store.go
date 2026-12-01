@@ -28,8 +28,9 @@ type Caps struct {
 	// Live and Play say how each feature is reached: "rtsp", "sdk" or ""
 	// (not available). They are checked separately because many sites expose
 	// only one of them.
-	Live string `json:"live"`
-	Play string `json:"play"`
+	Live    string `json:"live"`
+	Play    string `json:"play"`
+	PlaySub bool   `json:"playSub"` // RTSP recordings also exist in low quality
 
 	Error     string `json:"error"`     // blocks everything
 	LiveError string `json:"liveError"` // why live is unavailable

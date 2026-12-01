@@ -135,12 +135,25 @@ func (a *App) playback(w http.ResponseWriter, r *http.Request) {
 			n = 2
 		}
 		end := time.Date(start.Year(), start.Month(), start.Day(), 23, 59, 59, 0, time.UTC)
+		path := fmt.Sprintf("/Streaming/tracks/%d0%d", ch, n)
+		query := "starttime=" + start.Format("20060102T150405Z") + "&endtime=" + end.Format("20060102T150405Z")
+		// Ask first: when the recorder has nothing to give it answers with a
+		// bare error that go2rtc would only show as "wrong response on DESCRIBE".
+		pre, err := rtspDescribe(r.Context(), c.Host, c.RTSPPort, path+"?"+query, c.User, c.password())
+		if err != nil {
+			httpErr(w, 502, fmt.Errorf("el grabador no respondió: %w", err))
+			return
+		}
+		if pre.Status != 200 {
+			httpErr(w, 409, errors.New(playbackRefusal(pre.Status, n == 2)))
+			return
+		}
 		// Through rtspProxy: it adds the Range header that makes the recorder
 		// start at `start` rather than at the beginning of the file.
 		src = a.rtspPB.add(&proxyTarget{
 			host:  net.JoinHostPort(c.Host, strconv.Itoa(c.RTSPPort)),
-			path:  fmt.Sprintf("/Streaming/tracks/%d0%d", ch, n),
-			query: "starttime=" + start.Format("20060102T150405Z") + "&endtime=" + end.Format("20060102T150405Z"),
+			path:  path,
+			query: query,
 			user:  c.User,
 			pass:  c.password(),
 			clock: start.Format("20060102T150405Z"),
@@ -155,6 +168,20 @@ func (a *App) playback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]string{"stream": name})
+}
+
+// playbackRefusal explains a recorder's non-200 answer to a playback request.
+func playbackRefusal(status int, sub bool) string {
+	switch status {
+	case 401:
+		return "El grabador rechazó el usuario o la contraseña."
+	case 403:
+		return "Este usuario no tiene permiso para ver grabaciones en remoto (revisa sus permisos en el grabador)."
+	}
+	if sub {
+		return fmt.Sprintf("El grabador no tiene grabación en calidad baja a esa hora; la mayoría solo guarda la calidad alta. (RTSP %d)", status)
+	}
+	return fmt.Sprintf("El grabador no tiene grabación de este canal a esa hora. (RTSP %d)", status)
 }
 
 func orDefault(s, def string) string {

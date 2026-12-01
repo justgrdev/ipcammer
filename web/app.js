@@ -408,7 +408,8 @@ function renderRec() {
   r.start = r.now = null;
   $('#recClock').replaceChildren('--:--:--');
   // Quality only makes sense over RTSP; the SDK has a single recorded stream.
-  $('#recQ').hidden = c.caps.play !== 'rtsp';
+  $('#recQ').hidden = c.caps.play !== 'rtsp' || !c.caps.playSub;
+  if ($('#recQ').hidden) r.q = 'main';
   $('#recQ').value = r.q;
   setMsg($('#player'), c.caps.search ? 'Haz clic en la barra para reproducir desde ese momento' : 'Haz clic en la barra o elige una hora');
   updateTransport();

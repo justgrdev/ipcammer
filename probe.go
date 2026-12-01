@@ -82,8 +82,9 @@ func (a *App) probe(ctx context.Context, c *Camera) {
 	}
 	today := time.Now().UTC().Truncate(24 * time.Hour)
 	if isa != nil {
-		if _, err := isa.searchDay(ctx, firstCh, today); err == nil {
+		if segs, err := isa.searchDay(ctx, firstCh, today); err == nil {
 			caps.Play, caps.Search = "rtsp", true
+			caps.PlaySub = hasSubRecording(ctx, c, pass, firstCh, today, segs)
 		} else {
 			log.Printf("ISAPI search %s: %v", c.Host, err)
 		}
@@ -161,6 +162,18 @@ func (a *App) probeSDK(ctx context.Context, c *Camera, pass string, caps *Caps, 
 			caps.PlayError = "SDK: " + err.Error()
 		}
 	}
+}
+
+// hasSubRecording tells whether the recorder also keeps the low-quality
+// stream: most only record the main one and answer 400 for track x02.
+func hasSubRecording(ctx context.Context, c *Camera, pass string, ch int, day time.Time, segs []Segment) bool {
+	if len(segs) == 0 {
+		return false
+	}
+	at := day.Add(time.Duration(segs[len(segs)-1].Start+1) * time.Second)
+	path := fmt.Sprintf("/Streaming/tracks/%d02?starttime=%s&endtime=%s", ch, at.Format("20060102T150405Z"), at.Add(time.Minute).Format("20060102T150405Z"))
+	r, err := rtspDescribe(ctx, c.Host, c.RTSPPort, path, c.User, pass)
+	return err == nil && r.Status == 200
 }
 
 // checkRTSPPlayback asks for a recording from the last hour. 200 proves it
